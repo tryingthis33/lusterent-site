@@ -366,7 +366,24 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(await storage.updateSetting(req.body.key, req.body.value));
   });
 
+  // The Rubi Coin site (rucoin.online) sends its interest form here, so it is saved and emailed like any other inquiry.
+  const INQUIRY_ORIGINS = new Set(["https://rucoin.online", "https://www.rucoin.online"]);
+  const allowInquiryOrigin = (req: Request, res: Response) => {
+    const origin = String(req.headers.origin ?? "");
+    if (!INQUIRY_ORIGINS.has(origin)) return;
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Max-Age", "86400");
+  };
+  app.options(api.investments.create.path, (req, res) => {
+    allowInquiryOrigin(req, res);
+    res.sendStatus(204);
+  });
+
   app.post(api.investments.create.path, async (req, res) => {
+    allowInquiryOrigin(req, res);
     const parsed = inquiryInputSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Please check your name and email." });
     const reason = await rejectReason(parsed.data, clientIp(req.headers, req.ip));
