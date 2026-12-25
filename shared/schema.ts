@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, varchar, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, varchar, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -197,6 +197,15 @@ export const creditAccounts = pgTable("credit_accounts", {
   chargeOffDate: timestamp("charge_off_date"),
   closedDate: timestamp("closed_date"),
   externalAccountId: text("external_account_id"),
+  // Metro 2 history fields (filled by statement runs and charges).
+  pastDueCents: integer("past_due_cents").default(0).notNull(),
+  highestBalanceCents: integer("highest_balance_cents").default(0).notNull(),
+  // 24 Metro 2 payment-history codes, most recent month first ("" until the first statement).
+  paymentHistory: text("payment_history").default("").notNull(),
+  dateFirstDelinquency: timestamp("date_first_delinquency"),
+  chargeOffAmountCents: integer("charge_off_amount_cents").default(0).notNull(),
+  lastPaymentAmountCents: integer("last_payment_amount_cents").default(0).notNull(),
+  firstReportedAt: timestamp("first_reported_at"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -209,8 +218,14 @@ export const creditTransactions = pgTable("credit_transactions", {
   description: text("description"),
   rewardsEarnedPc: integer("rewards_earned_pc").default(0).notNull(),
   externalTransactionId: text("external_transaction_id"),
+  // Where the charge or payment came from: a site slug for checkout draws, "stripe" or a coin id for payments.
+  source: text("source"),
+  // Idempotency key: "<site>:<orderId>" for draws, the Stripe session id or crypto order id for payments.
+  externalRef: text("external_ref"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (t) => ({
+  externalRefUnique: uniqueIndex("credit_transactions_external_ref_key").on(t.externalRef),
+}));
 
 // Paid credit-builder membership (track = "builder").
 export const creditMemberships = pgTable("credit_memberships", {
@@ -309,6 +324,9 @@ export const creditDisputes = pgTable("credit_disputes", {
   description: text("description").notNull(),
   status: text("status").default("open").notNull(), // open | investigating | resolved
   resolution: text("resolution"),
+  // Outcome of the investigation: "verified" (info was right), "corrected" or "deleted".
+  outcome: text("outcome"),
+  consumerDisagrees: boolean("consumer_disagrees").default(false).notNull(),
   fcraDueDate: timestamp("fcra_due_date"),
   createdAt: timestamp("created_at").defaultNow(),
   resolvedAt: timestamp("resolved_at"),
@@ -373,6 +391,23 @@ export const makePaymentSchema = z.object({
   amountCents: z.coerce.number().int().positive(),
 });
 
+// Paying the LENT balance with crypto (Solana $Pc or dollar stablecoins), valued in dollars when paid.
+export const cryptoPaymentSchema = z.object({
+  amountCents: z.coerce.number().int().min(100),
+});
+
+export const fileDisputeSchema = z.object({
+  reasonCode: z.enum(["not_mine", "wrong_balance", "wrong_status", "wrong_limit", "paid", "identity_theft", "other"]),
+  description: z.string().min(10).max(2000),
+});
+
+export const adminResolveDisputeSchema = z.object({
+  status: z.enum(["investigating", "resolved"]),
+  outcome: z.enum(["verified", "corrected", "deleted"]).optional(),
+  resolution: z.string().max(2000).optional(),
+  consumerDisagrees: z.boolean().optional(),
+});
+
 export const generateMetro2Schema = z.object({
   periodKey: z.string().regex(/^\d{4}-\d{2}$/, "Use YYYY-MM").optional(),
 });
@@ -425,6 +460,8 @@ export const adminUpdateCreditApplicationSchema = z.object({
 
 export const adminUpdateCreditAccountSchema = z.object({
   status: z.enum(["active", "frozen", "closed"]).optional(),
+  // Limit changes (e.g. raising $500 to $5,000 after on-time history).
+  limitCents: z.coerce.number().int().min(0).max(5_000_000).optional(),
 });
 
 export const insertVentureProposalSchema = createInsertSchema(ventureProposals).omit({ id: true, createdAt: true });

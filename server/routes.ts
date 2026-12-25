@@ -19,6 +19,7 @@ import { users } from "@shared/models/auth";
 import { updateUserRoleSchema } from "@shared/routes";
 import type { Request, Response, NextFunction } from "express";
 import { registerPortfolioRestoreRoutes } from "./portfolioRestore";
+import { registerLentLineRoutes } from "./lentCredit/lineRoutes";
 
 const ADMIN_EMAILS_DEFAULT = ["lusterent@gmail.com"];
 function getAdminEmails(): string[] {
@@ -532,7 +533,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(txs);
   });
 
-  app.post(api.lentCredit.simulateSpending.path, isAuthenticated, requireLentOpen, async (req, res) => {
+  // Simulated spending and payments move no money. They would put made-up activity on a
+  // bureau file, so they only run where LENT_ALLOW_SIMULATED_ACTIVITY is "true" (test copies).
+  const simulatedOnly = (_req: Request, res: Response, next: NextFunction) =>
+    process.env.LENT_ALLOW_SIMULATED_ACTIVITY === "true"
+      ? next()
+      : res.status(410).json({ message: "Use Pay with LENT Credit at checkout, and pay by card or crypto." });
+
+  app.post(api.lentCredit.simulateSpending.path, isAuthenticated, requireLentOpen, simulatedOnly, async (req, res) => {
     try {
       const parsed = simulateSpendingSchema.parse(req.body);
       const userId = requireUserId(req);
@@ -601,7 +609,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  app.post(api.lentCredit.makePayment.path, isAuthenticated, requireLentOpen, async (req, res) => {
+  app.post(api.lentCredit.makePayment.path, isAuthenticated, requireLentOpen, simulatedOnly, async (req, res) => {
     try {
       const parsed = makePaymentSchema.parse(req.body);
       const userId = requireUserId(req);
@@ -894,7 +902,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
             applicationId: updated.id,
             accountModel: "spend",
             tier: tier.id,
-            limitCents: Math.min(updated.requestedLimitCents, tier.limitCents),
+            // New lines start small (default $2,500 cap) and grow with on-time history.
+            limitCents: Math.min(updated.requestedLimitCents, tier.limitCents, Number(process.env.LENT_MAX_START_LIMIT_CENTS ?? 250000)),
+            aprBasisPoints: 0,
             balanceCents: 0,
             rewardsPc: 0,
             status: "active",
@@ -1024,6 +1034,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.get(api.lentCredit.adminListDisputes.path, requireAdmin, async (_req, res) => {
     res.json(await storage.listCreditDisputes());
   });
+
+  registerLentLineRoutes(app, { requireAdmin, isAuthenticated, requireLentOpen, requireUserId });
 
   return httpServer;
 }

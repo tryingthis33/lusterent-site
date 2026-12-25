@@ -7,6 +7,7 @@ import Home from "@/pages/Home";
 import PartnerPortal from "@/pages/PartnerPortal";
 import LentCredit from "@/pages/LentCredit";
 import LentCreditDashboard from "@/pages/LentCreditDashboard";
+import LentCheckout from "@/pages/LentCheckout";
 import Legal from "@/pages/Legal";
 import NotFound from "@/pages/not-found";
 import { LoginPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from "@/pages/Auth";
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/portal" component={PartnerPortal} />
       <Route path="/lent-credit" component={LentCredit} />
       <Route path="/lent-credit/dashboard" component={LentCreditDashboard} />
+      <Route path="/lent-credit/checkout" component={LentCheckout} />
       <Route path="/privacy">{() => <Legal page="privacy" />}</Route>
       <Route path="/terms">{() => <Legal page="terms" />}</Route>
       <Route path="/refund-policy">{() => <Legal page="refund-policy" />}</Route>

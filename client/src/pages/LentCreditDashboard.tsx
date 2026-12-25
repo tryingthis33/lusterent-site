@@ -131,21 +131,19 @@ export default function LentCreditDashboard() {
     },
   });
 
-  const payment = useMutation<CreditTransaction, Error, void>({
-    mutationFn: async () => {
+  // Card payments go through Stripe Checkout; crypto payments (Solana $Pc or dollar stablecoins) through Crypto Access.
+  // Either way the balance only drops once the money has actually arrived.
+  const payment = useMutation<{ url: string }, Error, "card" | "crypto">({
+    mutationFn: async (method) => {
       const cents = Math.round(Number(paymentAmount) * 100);
-      const res = await apiRequest("POST", api.lentCredit.makePayment.path, {
-        amountCents: cents,
-      });
-      return (await res.json()) as CreditTransaction;
+      const res = await apiRequest("POST", method === "card" ? "/api/lent-credit/pay/card" : "/api/lent-credit/pay/crypto", { amountCents: cents });
+      return (await res.json()) as { url: string };
     },
-    onSuccess: () => {
-      toast({ title: "Payment Received", description: `${usd(Math.round(Number(paymentAmount) * 100))} applied to your balance` });
-      queryClient.invalidateQueries({ queryKey: [api.lentCredit.myAccount.path] });
-      queryClient.invalidateQueries({ queryKey: [api.lentCredit.myTransactions.path] });
+    onSuccess: (data) => {
+      if (data?.url && /^https:\/\//.test(data.url)) window.location.href = data.url;
     },
     onError: (err) => {
-      toast({ title: "Payment Failed", description: err?.message ?? "Unable to process payment", variant: "destructive" });
+      toast({ title: "Payment Failed", description: err?.message ?? "Unable to start payment", variant: "destructive" });
     },
   });
 
@@ -482,36 +480,9 @@ export default function LentCreditDashboard() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-0 space-y-4">
-                  <div>
-                    <label className="text-[10px] text-[#888] tracking-widest uppercase mb-2 block">Partner Business</label>
-                    <Select value={merchant} onValueChange={setMerchant}>
-                      <SelectTrigger data-testid="select-partner"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {PARTNER_BUSINESSES.map((b) => (
-                          <SelectItem key={b} value={b}>{b}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <label className="text-[10px] text-[#888] tracking-widest uppercase mb-2 block">Amount (USD)</label>
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      data-testid="input-amount"
-                    />
-                  </div>
-                  <Button
-                    onClick={() => spend.mutate()}
-                    disabled={spend.isPending || !amount}
-                    className="w-full bg-[#D4AF37] text-black hover:bg-[#B8860B] rounded-full font-bold uppercase tracking-widest"
-                    data-testid="button-charge"
-                  >
-                    {spend.isPending ? "Processing..." : "Charge Card"}
-                  </Button>
+                  <p className="text-[#aaa] text-sm text-center">
+                    Choose <span className="text-[#D4AF37]">Pay with LENT Credit</span> at checkout on a partner site. Purchases appear here as soon as they go through.
+                  </p>
                   {tier && (
                     <p className="text-[#666] text-[11px] text-center">
                       Earns {tier.rewardsRate}% $Pc cashback at your tier
@@ -598,18 +569,35 @@ export default function LentCreditDashboard() {
                       <p className="text-red-400 text-[11px] mt-1">Amount exceeds your current balance</p>
                     )}
                   </div>
-                  <Button
-                    onClick={() => payment.mutate()}
-                    disabled={payment.isPending || !paymentAmount || Number(paymentAmount) <= 0 || Math.round(Number(paymentAmount) * 100) > account.balanceCents || account.balanceCents === 0}
-                    className="w-full bg-emerald-600 text-white hover:bg-emerald-700 rounded-full font-bold uppercase tracking-widest"
-                    data-testid="button-payment"
-                  >
-                    {payment.isPending ? "Processing..." : "Submit Payment"}
-                  </Button>
+                  {(() => {
+                    const cents = Math.round(Number(paymentAmount) * 100);
+                    const off = payment.isPending || !paymentAmount || cents <= 0 || cents > account.balanceCents || account.balanceCents === 0;
+                    return (
+                      <div className="space-y-3">
+                        <Button
+                          onClick={() => payment.mutate("card")}
+                          disabled={off}
+                          className="w-full bg-emerald-600 text-white hover:bg-emerald-700 rounded-full font-bold uppercase tracking-widest"
+                          data-testid="button-payment"
+                        >
+                          {payment.isPending ? "Opening..." : "Pay by Card"}
+                        </Button>
+                        <Button
+                          onClick={() => payment.mutate("crypto")}
+                          disabled={off || cents < 100}
+                          variant="outline"
+                          className="w-full border-[#D4AF37]/40 text-[#D4AF37] rounded-full font-bold uppercase tracking-widest"
+                          data-testid="button-payment-crypto"
+                        >
+                          Pay with $Pc (Solana) or USDC
+                        </Button>
+                      </div>
+                    );
+                  })()}
                   <p className="text-[#666] text-[11px] text-center">
                     {account.balanceCents === 0
                       ? "No balance due — you're all caught up!"
-                      : "Payments reduce your balance immediately"}
+                      : "Your balance updates as soon as the payment clears. Crypto counts at its dollar value when paid."}
                   </p>
                 </CardContent>
               </Card>

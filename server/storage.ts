@@ -94,6 +94,11 @@ export interface IStorage {
   listMetro2Reports(): Promise<Metro2Report[]>;
 
   listCreditDisputes(): Promise<CreditDispute[]>;
+  createCreditDispute(d: typeof creditDisputes.$inferInsert): Promise<CreditDispute>;
+  getCreditDispute(id: number): Promise<CreditDispute | undefined>;
+  updateCreditDispute(id: number, patch: Partial<CreditDispute>): Promise<CreditDispute>;
+  listCreditDisputesByAccount(accountId: number): Promise<CreditDispute[]>;
+  getCreditTransactionByExternalRef(ref: string): Promise<CreditTransaction | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -280,6 +285,30 @@ export class DatabaseStorage implements IStorage {
 
   async listCreditDisputes(): Promise<CreditDispute[]> {
     return await db.select().from(creditDisputes).orderBy(desc(creditDisputes.createdAt));
+  }
+
+  async createCreditDispute(d: typeof creditDisputes.$inferInsert): Promise<CreditDispute> {
+    const [result] = await db.insert(creditDisputes).values(d).returning();
+    return result;
+  }
+
+  async getCreditDispute(id: number): Promise<CreditDispute | undefined> {
+    const [result] = await db.select().from(creditDisputes).where(eq(creditDisputes.id, id));
+    return result;
+  }
+
+  async updateCreditDispute(id: number, patch: Partial<CreditDispute>): Promise<CreditDispute> {
+    const [result] = await db.update(creditDisputes).set(patch).where(eq(creditDisputes.id, id)).returning();
+    return result;
+  }
+
+  async listCreditDisputesByAccount(accountId: number): Promise<CreditDispute[]> {
+    return await db.select().from(creditDisputes).where(eq(creditDisputes.accountId, accountId)).orderBy(desc(creditDisputes.createdAt));
+  }
+
+  async getCreditTransactionByExternalRef(ref: string): Promise<CreditTransaction | undefined> {
+    const [result] = await db.select().from(creditTransactions).where(eq(creditTransactions.externalRef, ref));
+    return result;
   }
 }
 
