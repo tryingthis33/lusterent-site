@@ -38,11 +38,21 @@ export function PortfolioCard({ site, onClick, onShare }: PortfolioCardProps) {
       <Card className="bg-[#050505] border-[#D4AF37]/10 rounded-[40px] overflow-hidden hover:border-[#D4AF37]/30 transition-all duration-500 gold-shadow h-full flex flex-col">
         <div className="relative aspect-[4/3] overflow-hidden bg-black flex items-center justify-center p-12">
           <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/5 to-transparent opacity-50" />
-          <img
-            src={site.imageUrl || ""}
-            alt={site.name}
-            className={imgClass}
-          />
+          <a
+            href={site.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="relative"
+            aria-label={`Open ${site.name}`}
+            data-testid={`link-site-logo-${site.id}`}
+          >
+            <img
+              src={site.imageUrl || ""}
+              alt={site.name}
+              className={imgClass}
+            />
+          </a>
           <div className="absolute top-6 right-6 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
              <Button
               size="icon"
@@ -66,7 +76,18 @@ export function PortfolioCard({ site, onClick, onShare }: PortfolioCardProps) {
             </div>
           </div>
 
-          <h4 className="text-2xl font-serif text-gold-shiny mb-1">{site.name}</h4>
+          <h4 className="text-2xl font-serif text-gold-shiny mb-1">
+            <a
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="hover:opacity-80 transition-opacity"
+              data-testid={`link-site-title-${site.id}`}
+            >
+              {site.name}
+            </a>
+          </h4>
           {site.url && (
             <a
               href={site.url}
