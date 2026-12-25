@@ -82,14 +82,13 @@ const SITES = [
   { name: "Pc Payments", url: "https://PcPayments.online", category: "FINTECH / PAYMENTS", description: "The $PcPay merchant gateway powering checkout, settlement, and cross-portfolio rewards across every Luster Ent venture.", marketCap: "$0", revenue: "$0", growth: "0%" },
   { name: "Boot Jean Joyner", url: "https://BootJeanJoyner.com", category: "FASHION / APPAREL", description: "Premium American denim and boot label blending heritage craftsmanship with modern lifestyle drops — $Pc-native checkout.", marketCap: "$0", revenue: "$0", growth: "0%" },
   { name: "DigiPawns", url: "https://Digipawns.online", category: "FINTECH / CRYPTO", description: "Instant crypto loans against NFTs with AI-powered appraisals — payouts in 15+ currencies including Pawn Coin ($Pc), secured by audited smart contract vaults.", marketCap: "$0", revenue: "$0", growth: "0%" },
-  { name: "Rubicoin", url: "https://Rubicoin.online", category: "FINTECH / CRYPTO", description: "Next-generation cryptocurrency venture in the Luster Ent digital asset portfolio — launching soon.", marketCap: "$0", revenue: "$0", growth: "0%" },
   { name: "RaceApexNow", url: "https://RaceApexNow.online", category: "SPORTS ANALYTICS", description: "Horse racing race cards, results and handicapping tools for US and international racing: official entries, morning-line odds, payoffs, race simulations and paper betting.", marketCap: "$0", revenue: "$0", growth: "0%" },
   { name: "StructifyMe", url: "https://StructifyMe.online", category: "BUSINESS SOFTWARE", description: "Business structuring platform: design legal and operational structures, organize documents and track formation tasks. Early stage.", marketCap: "$0", revenue: "$0", growth: "0%" },
 ];
 
+// Rubicoin was removed on the owner's request (2026-12-25): its info now lives on the RuCoin card, so it must not be re-added here.
 const NEW_SITE_IMAGES: Record<string, string> = {
   DigiPawns: "/logos/digipawns.png",
-  Rubicoin: "/logos/rubicoin.png",
   RaceApexNow: "/logos/raceapexnow.png",
   "Pc Payments": "/logos/pcpay.png",
   StructifyMe: "/logos/structurify.png",
