@@ -66,7 +66,20 @@ export function PortfolioCard({ site, onClick, onShare }: PortfolioCardProps) {
             </div>
           </div>
 
-          <h4 className="text-2xl font-serif text-gold-shiny mb-3">{site.name}</h4>
+          <h4 className="text-2xl font-serif text-gold-shiny mb-1">{site.name}</h4>
+          {site.url && (
+            <a
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 text-[#D4AF37]/70 hover:text-[#D4AF37] text-xs tracking-wide mb-3 transition-colors break-all"
+              data-testid={`link-site-url-${site.id}`}
+            >
+              <Globe className="w-3 h-3 shrink-0" />
+              {site.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </a>
+          )}
           <p className="text-[#888] text-sm leading-relaxed mb-8 flex-1">
             {site.description}
           </p>
