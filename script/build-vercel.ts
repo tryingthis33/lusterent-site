@@ -1,6 +1,7 @@
 import { build as esbuild } from "esbuild";
 import { build as viteBuild } from "vite";
-import { rm, cp, mkdir, writeFile, copyFile } from "fs/promises";
+import { rm, cp, mkdir, writeFile } from "fs/promises";
+import { execFileSync } from "child_process";
 
 // Produces Vercel's Build Output API (v3): the static site plus one Node
 // function that runs the Express API (server/vercelHandler.ts).
@@ -13,10 +14,11 @@ async function main() {
 
   console.log("building client...");
   await viteBuild();
+  // SEO: per-route static HTML (own title/description/canonical + crawlable text),
+  // plus spa.html (noindex app shell) and 404.html (noindex, real 404 status).
+  execFileSync(process.execPath, ["scripts/seo-prerender.mjs", "dist/public"], { stdio: "inherit" });
   await mkdir(OUT, { recursive: true });
   await cp("dist/public", `${OUT}/static`, { recursive: true });
-  // Same app shell, served with a real 404 status for paths the router does not know.
-  await copyFile(`${OUT}/static/index.html`, `${OUT}/static/404.html`);
 
   console.log("bundling API function...");
   await esbuild({
@@ -54,7 +56,10 @@ async function main() {
           { handle: "filesystem" },
           { src: "^/api(?:/.*)?$", dest: "/api/index" },
           // Keep in sync with the <Route> list in client/src/App.tsx.
-          { src: "^/(?:portal|lent-credit(?:/dashboard)?|login|forgot-password|reset-password|verify-email|privacy|terms|refund-policy)/?$", dest: "/index.html" },
+          // Public pages: prerendered per-route HTML from scripts/seo-prerender.mjs.
+          { src: "^/(lent-credit|privacy|terms|refund-policy)/?$", dest: "/$1/index.html" },
+          // App-only pages: same app shell, noindex.
+          { src: "^/(?:portal|lent-credit/dashboard|login|forgot-password|reset-password|verify-email)/?$", dest: "/spa.html" },
           { src: "/(.*)", dest: "/404.html", status: 404 },
         ],
       },
