@@ -57,6 +57,7 @@ export function initAppMode() {
   document.documentElement.classList.add("app-mode");
   const theme = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement("meta"), { name: "theme-color" }));
   theme.setAttribute("content", "#000000");
+  liftFloatingButtons();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("/app-sw.js", { scope: "/" }).catch(() => {});
@@ -70,4 +71,25 @@ export function tapFeedback() {
   } catch {
     /* ignore */
   }
+}
+
+/**
+ * Outside scripts (the chat assistant) add floating buttons at the bottom of the page.
+ * In the app, move them above the tab bar so they don't cover the More tab.
+ */
+function liftFloatingButtons() {
+  const TAB_BAR = 64;
+  const lift = (el: Element) => {
+    if (!(el instanceof HTMLElement) || el.dataset.appLifted || el.closest(".app-root")) return;
+    const cs = getComputedStyle(el);
+    if (cs.position !== "fixed") return;
+    const bottom = parseFloat(cs.bottom);
+    if (Number.isNaN(bottom) || bottom > TAB_BAR + 8) return;
+    el.dataset.appLifted = "1";
+    el.style.setProperty("bottom", `calc(${bottom + TAB_BAR + 8}px + env(safe-area-inset-bottom))`, "important");
+  };
+  const scan = () => document.querySelectorAll("body > *, body > * > *").forEach(lift);
+  new MutationObserver(() => requestAnimationFrame(scan)).observe(document.body, { childList: true });
+  window.addEventListener("load", () => setTimeout(scan, 300));
+  setTimeout(scan, 2000);
 }
