@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
 
-const EFFECTIVE = "November 6, 2026";
+const EFFECTIVE = "December 28, 2026";
 const EMAIL = "lusterent@gmail.com";
 
 type Section = { heading: string; body: string[] };
@@ -10,13 +10,13 @@ const PAGES: Record<string, { title: string; intro: string; sections: Section[] 
   privacy: {
     title: "Privacy Policy",
     intro:
-      "This policy explains what Luster Entertainment Inc. (\"Luster Ent\", \"we\") collects on lusterent.com, why, and the choices you have. Each portfolio site linked from lusterent.com is run separately and has its own privacy policy.",
+      "This policy explains what Luster Entertainment Inc. (\"Luster Ent\", \"we\") collects on lusterent.com and in the Luster Ent Android app, why, and the choices you have. Each portfolio site linked from lusterent.com is run separately and has its own privacy policy.",
     sections: [
       {
         heading: "What we collect",
         body: [
           "Inquiry form: your name, email address and message, which you choose to send us.",
-          "Accounts: if you create an account or sign in, your email address and a securely hashed password, plus basic sign-in and security logs.",
+          "Accounts: if you create an account or sign in, your email address and a securely hashed password, plus basic sign-in and security logs. If you use Sign in with Google, Google shares your name, email address and profile photo with us.",
           "Chat assistant: the questions you type into the chat widget and its replies, so it can answer you and so we can improve it. Please do not enter passwords, payment details or Social Security numbers in the chat.",
           "Technical data: IP address, browser type and pages requested, collected by our hosting provider and used for security and reliability.",
         ],
@@ -48,7 +48,7 @@ const PAGES: Record<string, { title: string; intro: string; sections: Section[] 
       {
         heading: "Your choices and rights",
         body: [
-          `You can ask us to access, correct or delete your personal information, or to stop contacting you, by emailing ${EMAIL}. Depending on where you live (for example California or the EU/UK) you may have additional rights, and we will honor them as required by law.`,
+          `You can delete your account at any time at lusterent.com/delete-account, on the website or in the Luster Ent Android app (More, then Delete account). You can also ask us to access, correct or delete your personal information, or to stop contacting you, by emailing ${EMAIL}. Depending on where you live (for example California or the EU/UK) you may have additional rights, and we will honor them as required by law.`,
         ],
       },
       {
@@ -152,7 +152,7 @@ export default function Legal({ page }: { page: keyof typeof PAGES }) {
   return (
     <div className="min-h-screen bg-black text-white px-6 py-24">
       <main className="max-w-3xl mx-auto">
-        <Link href="/" className="text-[#D4AF37] underline text-sm" data-testid="link-legal-home">
+        <Link href="/" className="text-[#D4AF37] underline text-sm" data-testid="link-legal-home" data-site-chrome>
           ← Back to Luster Ent
         </Link>
         <h1 className="text-4xl md:text-5xl font-serif text-gold-shiny mt-8 mb-3">{content.title}</h1>

@@ -163,3 +163,46 @@
 ::-webkit-scrollbar-thumb {
   @apply bg-primary/30 rounded-full hover:bg-primary/60 transition-colors;
 }
+
+/* ---------- Android app mode (only inside the Luster Ent app, ?source=twa) ---------- */
+html.app-mode [data-site-chrome] { display: none !important; }
+html.app-mode body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; background: #000; }
+html.app-mode .app-root { min-height: 100vh; padding-bottom: calc(64px + env(safe-area-inset-bottom)); background: #000; }
+html.app-mode #join-tg-btn { display: none !important; }
+html.app-mode .app-header {
+  position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 10px;
+  height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0;
+  background: #000; color: #D4AF37; border-bottom: 1px solid rgba(212,175,55,.25);
+}
+html.app-mode .app-title { font-size: 19px; font-weight: 600; line-height: 1; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.app-mode .app-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: -8px; border-radius: 999px; }
+html.app-mode .app-back:active { background: rgba(212,175,55,.15); }
+html.app-mode .app-tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: flex;
+  height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  background: #050505; border-top: 1px solid rgba(212,175,55,.25); user-select: none;
+}
+html.app-mode .app-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: rgba(212,175,55,.45); }
+html.app-mode .app-tab.is-active { color: #D4AF37; font-weight: 600; }
+html.app-mode .app-tab:active { background: rgba(212,175,55,.08); }
+html.app-mode .app-page { animation: app-page-in .18s ease-out; }
+@keyframes app-page-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+html.app-mode .app-ptr { display: flex; align-items: center; justify-content: center; overflow: hidden; color: #D4AF37; transition: height .15s; }
+html.app-mode .app-webonly { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 64px 24px; text-align: center; }
+html.app-mode .app-button { margin-top: 8px; background: #D4AF37; color: #000; border-radius: 12px; padding: 12px 24px; font-weight: 600; }
+html.app-mode .app-list { display: flex; flex-direction: column; margin: 16px; background: #0A0A0A; border-radius: 14px; overflow: hidden; border: 1px solid rgba(212,175,55,.2); color: #eee; }
+html.app-mode .app-list-row { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 16px; border-bottom: 1px solid rgba(212,175,55,.1); font-size: 16px; }
+html.app-mode .app-list-row:last-of-type { border-bottom: 0; }
+html.app-mode .app-list-row:active { background: rgba(212,175,55,.08); }
+html.app-mode .app-list-note { padding: 14px 16px; font-size: 12px; color: #888; }
+
+/* Home page: each app tab shows one part of it. */
+html.app-mode [data-app-view="home"] [data-app-section]:not([data-app-section="home"]),
+html.app-mode [data-app-view="portfolio"] [data-app-section]:not([data-app-section="portfolio"]),
+html.app-mode [data-app-view="news"] [data-app-section]:not([data-app-section="news"]),
+html.app-mode [data-app-view="partner"] [data-app-section]:not([data-app-section="partner"]) { display: none !important; }
+html.app-mode [data-app-section] { padding-top: 2.5rem !important; padding-bottom: 3rem !important; border-top: 0 !important; }
+html.app-mode .app-hero { padding-top: 2.5rem !important; }
+html.app-mode .app-hero img { width: 16rem; margin-bottom: 2rem; }
+/* Pages with their own top padding for the website header. */
+html.app-mode .app-page > div.min-h-screen.py-24, html.app-mode .app-page > div.min-h-screen.px-6.py-24 { padding-top: 1.5rem; }

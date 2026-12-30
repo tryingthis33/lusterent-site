@@ -10,11 +10,20 @@ import LentCreditDashboard from "@/pages/LentCreditDashboard";
 import Legal from "@/pages/Legal";
 import NotFound from "@/pages/not-found";
 import { LoginPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from "@/pages/Auth";
+import DeleteAccount from "@/pages/DeleteAccount";
+import { AppShell, AppMore } from "@/components/app-shell";
+import { PlayAppBanner } from "@/components/play-store";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/">{() => <Home />}</Route>
+      {/* Android app tabs (same home page, one part per tab). */}
+      <Route path="/app/portfolio">{() => <Home section="portfolio" />}</Route>
+      <Route path="/app/news">{() => <Home section="news" />}</Route>
+      <Route path="/app/partner">{() => <Home section="partner" />}</Route>
+      <Route path="/app-more" component={AppMore} />
+      <Route path="/delete-account" component={DeleteAccount} />
       <Route path="/portal" component={PartnerPortal} />
       <Route path="/lent-credit" component={LentCredit} />
       <Route path="/lent-credit/dashboard" component={LentCreditDashboard} />
@@ -35,7 +44,10 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Router />
+        <PlayAppBanner />
+        <AppShell>
+          <Router />
+        </AppShell>
       </TooltipProvider>
     </QueryClientProvider>
   );

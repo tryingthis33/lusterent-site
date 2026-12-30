@@ -145,6 +145,19 @@ const PAGES = [
       `<h2>Cryptocurrency and $Pc payments</h2><p>Blockchain transactions are generally irreversible. Where a portfolio site accepts $Pc, other digital assets or payment apps, any refund is at that site's discretion under its policy.</p>` +
       legalNote("refund policy"),
   },
+  {
+    path: "/delete-account",
+    title: "Delete Your Account | Luster Entertainment Inc.",
+    description:
+      "How to delete your Luster Ent account on lusterent.com or in the Luster Ent app, what is deleted, what is kept and how long it takes.",
+    h1: "Delete your Luster Ent account",
+    crumb: "Delete account",
+    body:
+      `<p>You can delete your Luster Ent account and the data tied to it at any time, on lusterent.com or in the Luster Ent app (More, then Delete account).</p>` +
+      `<h2>How to delete it</h2><ol><li>Sign in, open this page and type DELETE to confirm. The account is deleted right away.</li><li>If you can't sign in, send a deletion request from this page with the email on your account, or email <a href="mailto:lusterent@gmail.com">lusterent@gmail.com</a>. We confirm it with you and delete the account within 30 days.</li></ol>` +
+      `<h2>What is deleted</h2><p>Your account, name, email address, profile photo, password and saved sign-in sessions.</p>` +
+      `<h2>What is kept</h2><p>LENT Credit applications, accounts, payments, statements and credit-bureau reports are financial records we must keep for as long as the law requires. Inquiries you sent through the contact form are kept so we can answer them; ask us to delete them too.</p>`,
+  },
 ];
 
 // Shell for app-only routes (portal, login, dashboards): same app, no homepage canonical, noindex.

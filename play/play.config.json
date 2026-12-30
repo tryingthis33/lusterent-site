@@ -1,0 +1,147 @@
+{
+  "appName": "Luster Ent",
+  "launcherName": "Luster Ent",
+  "packageId": "com.lusterent.app",
+  "host": "www.lusterent.com",
+  "startPath": "/?source=twa",
+  "themeColor": "#000000",
+  "backgroundColor": "#000000",
+  "logo": "play/assets/app-icon.png",
+  "iconSource": "play/assets/app-icon.png",
+  "versionCodeBase": 100,
+  "versionNamePrefix": "1.0",
+  "hasUserAccounts": true,
+  "privacyPolicyUrl": "https://www.lusterent.com/privacy",
+  "accountDeletionUrl": "https://www.lusterent.com/delete-account",
+  "category": "Business",
+  "listing": {
+    "title": "Luster Ent",
+    "shortDescription": "Explore the Luster Ent Inc. portfolio of apps, sites and brands in one place.",
+    "fullDescription": "Luster Ent is the official app of Luster Entertainment Inc. (Luster Ent Inc.), a holding company that builds and runs digital ventures across entertainment, technology, music, retail, travel and business tools.\n\nSEE EVERY VENTURE IN ONE PLACE\nThe Portfolio tab shows each Luster Ent company with its logo, category and a short description. Tap a card to see more and open the site.\n\nNEWS AND CAREERS\nCompany news and open roles appear in the News tab as soon as they are published.\n\nPARTNER WITH LUSTER ENT\nHave a business idea or a partnership in mind? Send a message to the Luster Ent team from the Partner tab and we will get back to you by email.\n\nYOUR ACCOUNT\nPartners can sign in to the Partner Portal. Your account works the same in the app and on lusterent.com, and you can delete it at any time from the More tab.\n\nApp features at a glance:\n- The full Luster Ent portfolio with logos and descriptions\n- Company news and careers\n- Partnership inquiry form\n- Partner sign-in, including Sign in with Google\n- Privacy policy, terms and account deletion inside the app\n\nLuster Ent Inc. is a holding company. Nothing in this app is investment, legal or financial advice or an offer of securities. Each portfolio site runs under its own terms.\n\nQuestions: lusterent@gmail.com.",
+    "language": "English (United States) - en-US",
+    "type": "App",
+    "pricing": "Free",
+    "tags": [
+      "Business",
+      "Entertainment",
+      "News and magazines"
+    ],
+    "contactEmail": "lusterent@gmail.com",
+    "website": "https://www.lusterent.com",
+    "targetAudience": "18 and over"
+  },
+  "webOnly": [
+    {
+      "feature": "LENT Credit (/lent-credit, /lent-credit/dashboard)",
+      "paths": [
+        "/lent-credit",
+        "/lent-credit/dashboard"
+      ],
+      "why": "Credit lines, credit-builder memberships and bureau reporting fall under Play's Financial Services policy (licensing, declarations and extra review), so LENT Credit stays on the website."
+    },
+    {
+      "feature": "PC Casino card in the portfolio",
+      "paths": [],
+      "why": "Play does not allow apps to promote or link to real-money or crypto gambling without Play's gambling approval, so the app's portfolio leaves the PC Casino card out. The website still shows it."
+    }
+  ],
+  "featureTagline": "The Luster Ent portfolio, in your pocket",
+  "hideSelectors": [
+    "a[href^=\"https://t.me/\"]",
+    "#join-tg-btn",
+    "iframe[src*=\"site-agent\"]"
+  ],
+  "screens": [
+    {
+      "path": "/",
+      "caption": "Luster Ent Inc.",
+      "sub": "Defined by vision. Powered by innovation."
+    },
+    {
+      "path": "/",
+      "scroll": 700,
+      "caption": "What we do",
+      "sub": "Digital ventures across many markets"
+    },
+    {
+      "path": "/app/portfolio",
+      "caption": "Every venture in one place",
+      "sub": "The full Luster Ent portfolio"
+    },
+    {
+      "path": "/app/portfolio",
+      "scroll": 900,
+      "caption": "Tap any card to learn more",
+      "sub": "Logos, categories and descriptions"
+    },
+    {
+      "path": "/app/portfolio",
+      "scroll": 1900,
+      "caption": "Music, retail, travel and more",
+      "sub": "New ventures added as they launch"
+    },
+    {
+      "path": "/app/partner",
+      "caption": "Partner with Luster Ent",
+      "sub": "Send your idea straight to the team"
+    },
+    {
+      "path": "/app-more",
+      "caption": "Everything else, one tap away",
+      "sub": "Account, policies and contact"
+    },
+    {
+      "path": "/login",
+      "caption": "Partner sign-in",
+      "sub": "Sign in with Google or email"
+    }
+  ],
+  "appContent": {
+    "containsAds": true,
+    "appAccess": "Browsing the portfolio, news and the partner form needs no account; the Partner Portal needs a partner login",
+    "targetAudience": "18 and over",
+    "contentRating": {
+      "category": "All other app types",
+      "usersInteract": false,
+      "digitalPurchases": false,
+      "unrestrictedInternet": false,
+      "gambling": false,
+      "expected": "Everyone or Teen (portfolio links to outside sites); no gambling in the app"
+    },
+    "financialFeatures": "My app doesn't provide any financial features (LENT Credit is website-only)",
+    "dataShared": "Yes: Google AdSense ads on the pages receive device or other IDs and app activity for advertising",
+    "dataCollected": [
+      [
+        "Personal info",
+        "Name, Email address",
+        "Account management, App functionality, Developer communications",
+        "Required to make an account or send an inquiry"
+      ],
+      [
+        "Photos and videos",
+        "Profile photo (only with Sign in with Google)",
+        "Account management",
+        "Optional"
+      ],
+      [
+        "App activity",
+        "Other user-generated content (inquiry messages)",
+        "Developer communications",
+        "Optional"
+      ],
+      [
+        "Messages",
+        "Other in-app messages (chat assistant questions)",
+        "App functionality",
+        "Optional"
+      ],
+      [
+        "App info and performance",
+        "Diagnostics (hosting logs: IP address, browser, pages requested)",
+        "App functionality, Fraud prevention, security, and compliance",
+        "Collected automatically"
+      ]
+    ],
+    "dataSafetyNotes": "Data is encrypted in transit (HTTPS). Users can ask for deletion at https://www.lusterent.com/delete-account. Data is not sold."
+  }
+}

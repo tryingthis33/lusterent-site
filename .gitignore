@@ -12,3 +12,8 @@ backups/
 *.dump
 *.sql
 .env*
+
+# Google Play release pipeline (generated)
+play/.tools/
+play/build/
+play-release/

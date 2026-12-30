@@ -32,8 +32,12 @@ const backgroundMusic = "/audio/instrumental.mp3";
 
 import { PortfolioCard } from "@/components/PortfolioCard";
 import { useAuth } from "@/hooks/use-auth";
+import { isAppMode, isHiddenInApp, type AppSection } from "@/lib/app-mode";
+import { GetItOnGooglePlay } from "@/components/play-store";
 
-export default function Home() {
+// On the website every section shows, exactly as before. Inside the Android app each tab shows one part.
+export default function Home({ section = "home" }: { section?: AppSection } = {}) {
+  const app = isAppMode();
   const { user, isAuthenticated } = useAuth();
   const [selectedSite, setSelectedSite] = useState<Website | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<BlogPost | null>(null);
@@ -152,7 +156,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000] text-white font-sans selection:bg-[#D4AF37]/30 overflow-x-hidden">
+    <div className="min-h-screen bg-[#000] text-white font-sans selection:bg-[#D4AF37]/30 overflow-x-hidden" data-app-view={app ? section : undefined}>
       {/* Parallax Background Elements */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <motion.div 
@@ -180,7 +184,7 @@ export default function Home() {
       />
 
       {/* Discreet Audio Player */}
-      <div className="fixed bottom-6 left-6 z-50 flex items-center gap-3 bg-black/60 backdrop-blur-xl border border-[#D4AF37]/20 rounded-full px-4 py-2 gold-shadow transition-all hover:border-[#D4AF37]/40">
+      <div data-site-chrome className="fixed bottom-6 left-6 z-50 flex items-center gap-3 bg-black/60 backdrop-blur-xl border border-[#D4AF37]/20 rounded-full px-4 py-2 gold-shadow transition-all hover:border-[#D4AF37]/40">
         <Button
           onClick={handlePlayPause}
           size="icon"
@@ -212,7 +216,7 @@ export default function Home() {
       </div>
 
       {/* Header */}
-      <nav className="fixed top-0 w-full z-50 bg-black/90 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-[0_0_20px_rgba(212,175,55,0.1)]">
+      <nav data-site-chrome className="fixed top-0 w-full z-50 bg-black/90 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-[0_0_20px_rgba(212,175,55,0.1)]">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="logo-shine-container">
             <img src={logoPng} alt="Luster" className="h-16 drop-shadow-[0_0_8px_rgba(212,175,55,0.4)] object-contain relative z-10" />
@@ -247,7 +251,7 @@ export default function Home() {
       </nav>
 
       {/* Hero */}
-      <header className="relative pt-48 pb-20 px-6 text-center z-10">
+      <header data-app-section="home" className="app-hero relative pt-48 pb-20 px-6 text-center z-10">
         <motion.div
           style={{ opacity: heroOpacity }}
           initial={{ opacity: 0, scale: 0.9 }}
@@ -270,7 +274,7 @@ export default function Home() {
       </header>
 
       {/* About Section */}
-      <section id="about" className="relative py-32 px-6 max-w-7xl mx-auto border-t border-[#D4AF37]/10 z-10">
+      <section id="about" data-app-section="home" className="relative py-32 px-6 max-w-7xl mx-auto border-t border-[#D4AF37]/10 z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -334,7 +338,7 @@ export default function Home() {
       </section>
 
       {/* $PcPay Acceptance Marquee */}
-      <div className="relative w-full border-y border-[#D4AF37]/20 bg-[#050505] overflow-hidden z-10 py-4">
+      <div data-site-chrome className="relative w-full border-y border-[#D4AF37]/20 bg-[#050505] overflow-hidden z-10 py-4">
         <div className="animate-marquee">
           {[...Array(2)].map((_, dupIdx) => (
             <div key={dupIdx} className="flex items-center gap-0">
@@ -364,7 +368,7 @@ export default function Home() {
       </div>
 
       {/* Portfolio Grid */}
-      <main id="portfolio" className="relative max-w-[1400px] mx-auto py-32 px-6 border-t border-[#D4AF37]/10 z-10">
+      <main id="portfolio" data-app-section="portfolio" className="relative max-w-[1400px] mx-auto py-32 px-6 border-t border-[#D4AF37]/10 z-10">
         <div className="text-center mb-24">
             <h2 className="text-[#D4AF37] uppercase text-[10px] tracking-[0.5em] font-bold mb-6">Asset Portfolio</h2>
             <h3 className="text-5xl md:text-8xl font-serif text-gold-shiny">Market Mastery</h3>
@@ -376,7 +380,7 @@ export default function Home() {
               <div key={i} className="h-[560px] bg-[#0A0A0A] rounded-[50px] animate-pulse border border-[#D4AF37]/10" />
             ))
           ) : (
-            websites?.map((site) => (
+            websites?.filter((site) => !(app && isHiddenInApp(site.url))).map((site) => (
               <PortfolioCard 
                 key={site.id} 
                 site={site} 
@@ -389,7 +393,7 @@ export default function Home() {
       </main>
 
       {/* News & Updates Section */}
-      {hasNews && <section id="news" className="relative py-32 px-6 max-w-7xl mx-auto border-t border-[#D4AF37]/10 z-10">
+      {hasNews && <section id="news" data-app-section="news" className="relative py-32 px-6 max-w-7xl mx-auto border-t border-[#D4AF37]/10 z-10">
         <div className="text-center mb-16">
           <h2 className="text-[#D4AF37] uppercase text-[10px] tracking-[0.5em] font-bold mb-6">Latest Intelligence</h2>
           <h3 className="text-5xl md:text-8xl font-serif text-gold-shiny">News & Updates</h3>
@@ -445,7 +449,15 @@ export default function Home() {
       </section>}
 
       {/* Careers Section */}
-      {hasOpenings && <section id="careers" className="relative py-32 px-6 bg-[#050505] border-t border-[#D4AF37]/10 z-10">
+      {app && !hasNews && !hasOpenings && !jobsLoading && (
+        <section data-app-section="news" className="relative py-24 px-6 text-center z-10">
+          <Newspaper className="w-10 h-10 text-[#D4AF37]/50 mx-auto mb-6" />
+          <h2 className="text-2xl font-serif text-gold-shiny mb-3">No news yet</h2>
+          <p className="text-[#999] text-sm max-w-sm mx-auto">Company news and open roles show up here as soon as they are posted.</p>
+        </section>
+      )}
+
+      {hasOpenings && <section id="careers" data-app-section="news" className="relative py-32 px-6 bg-[#050505] border-t border-[#D4AF37]/10 z-10">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-[#D4AF37] uppercase text-[10px] tracking-[0.5em] font-bold mb-6">Join Our Team</h2>
@@ -514,7 +526,7 @@ export default function Home() {
       </section>}
 
       {/* Investment Section */}
-      <section id="invest" className="relative bg-[#050505] py-40 px-6 border-t border-[#D4AF37]/10 z-10">
+      <section id="invest" data-app-section="partner" className="relative bg-[#050505] py-40 px-6 border-t border-[#D4AF37]/10 z-10">
         <div className="max-w-4xl mx-auto bg-gradient-to-b from-[#0A0A0A] to-[#000] p-12 md:p-24 rounded-[60px] border border-[#D4AF37]/20 gold-shadow shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/5 blur-[100px] -z-10" />
           <div className="text-center mb-20">
@@ -587,7 +599,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="relative py-20 text-center border-t border-[#D4AF37]/10 bg-black z-10">
+      <footer data-site-chrome className="relative py-20 text-center border-t border-[#D4AF37]/10 bg-black z-10">
         <img src={logoPng} alt="Logo" className="w-20 mx-auto mb-8 opacity-40 grayscale" />
 
         {/* $PcPay Footer Branding */}
@@ -617,6 +629,7 @@ export default function Home() {
           <Link href="/refund-policy" className="hover:text-[#D4AF37] underline-offset-4 hover:underline" data-testid="link-refunds">Refunds &amp; Payments</Link>
           <a href="mailto:lusterent@gmail.com" className="hover:text-[#D4AF37] underline-offset-4 hover:underline">Contact</a>
         </nav>
+        <GetItOnGooglePlay className="mt-6" />
         <p className="mt-6 max-w-2xl mx-auto px-6 text-[#666] text-[11px] leading-relaxed">
           Luster Ent Inc. is a holding company. Portfolio sites are operated under their own terms and policies. Nothing here is investment, legal or financial advice or an offer of securities. Some portfolio products involve digital assets, gaming or lending and are not available everywhere.
         </p>

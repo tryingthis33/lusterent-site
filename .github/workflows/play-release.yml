@@ -1,0 +1,89 @@
+# Builds a Google Play release folder every time the site is updated and saves it as a workflow artifact.
+# When the upload key and the Play service account are in secrets, the signed .aab also goes to
+# Google Play's internal testing track. Production only happens from a manual run that picks it.
+name: Play release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'play-release/**']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Google Play track to upload to
+        type: choice
+        default: internal
+        options: [internal, alpha, beta, production]
+
+concurrency:
+  group: play-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HAS_PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install pipeline tools (kept out of the app's own dependencies)
+        run: |
+          mkdir -p play/.tools && cd play/.tools
+          echo '{"name":"play-tools","private":true}' > package.json
+          npm install --no-audit --no-fund @bubblewrap/core@1.28.1 sharp@0.35.6 playwright@1.66.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          python3 -m venv py && py/bin/pip install --quiet pillow==11.3.0
+
+      - name: Build release folder
+        id: build
+        env:
+          PYTHON: ${{ github.workspace }}/play/.tools/py/bin/python
+          PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          PLAY_UPLOAD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+          PLAY_APP_SIGNING_SHA256: ${{ vars.PLAY_APP_SIGNING_SHA256 }}
+        run: node play/scripts/build-release.mjs
+
+      - name: Contact sheet of the store art (manual runs only, for review in the log)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          f=play/build/contact-sheet.jpg
+          [ -f "$f" ] && { echo "CONTACT-SHEET-BEGIN"; base64 -w0 "$f"; echo; echo "CONTACT-SHEET-END"; } || echo "no contact sheet"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-release-${{ github.run_number }}
+          path: play-release/
+          retention-days: 90
+
+      - name: Upload to Google Play (${{ inputs.track || 'internal' }} track)
+        if: steps.build.outputs.signed == 'true' && env.HAS_PLAY_SERVICE_ACCOUNT == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.build.outputs.package }}
+          releaseFiles: ${{ steps.build.outputs.aab }}
+          releaseName: ${{ steps.build.outputs.version }}
+          track: ${{ inputs.track || 'internal' }}
+          status: completed
+          whatsNewDirectory: ${{ steps.build.outputs.whatsnew }}

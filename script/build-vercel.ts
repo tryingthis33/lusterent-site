@@ -57,9 +57,9 @@ async function main() {
           { src: "^/api(?:/.*)?$", dest: "/api/index" },
           // Keep in sync with the <Route> list in client/src/App.tsx.
           // Public pages: prerendered per-route HTML from scripts/seo-prerender.mjs.
-          { src: "^/(lent-credit|privacy|terms|refund-policy)/?$", dest: "/$1/index.html" },
+          { src: "^/(lent-credit|privacy|terms|refund-policy|delete-account)/?$", dest: "/$1/index.html" },
           // App-only pages: same app shell, noindex.
-          { src: "^/(?:portal|lent-credit/dashboard|login|forgot-password|reset-password|verify-email)/?$", dest: "/spa.html" },
+          { src: "^/(?:portal|lent-credit/dashboard|login|forgot-password|reset-password|verify-email|app-more|app/(?:portfolio|news|partner))/?$", dest: "/spa.html" },
           { src: "/(.*)", dest: "/404.html", status: 404 },
         ],
       },

@@ -19,6 +19,7 @@ import { users } from "@shared/models/auth";
 import { updateUserRoleSchema } from "@shared/routes";
 import type { Request, Response, NextFunction } from "express";
 import { registerPortfolioRestoreRoutes } from "./portfolioRestore";
+import { registerAccountDeletion } from "./accountDeletion";
 
 const ADMIN_EMAILS_DEFAULT = ["lusterent@gmail.com"];
 function getAdminEmails(): string[] {
@@ -284,6 +285,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   setupGoogleSignIn(app); // Continue with Google (ADMIN_EMAILS for the owner)
   registerAudioRoutes(app);
   registerImageRoutes(app);
+  registerAccountDeletion(app); // Google Play: delete your account on the web and in the app
    // A Vercel preview must not seed or bootstrap roles in the live database.
    // Existing Replit startup behavior is retained.
    if (!process.env.VERCEL) {
