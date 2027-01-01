@@ -1,0 +1,7 @@
+- Export Play store assets to a branch for the Play Console listing
+- App mode: lift the chat bubble above the tab bar
+- Google Play app: app layout, delete-account page, Play release pipeline
+- SEO: prerender public pages with their own title, description and canonical
+- Use Google's standard Sign in with Google button
+- Make each portfolio card's title and logo open its site
+- Show each site's web address under its title on the portfolio cards
