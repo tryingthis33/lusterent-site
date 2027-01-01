@@ -1,0 +1,60 @@
+# One-off export: builds the Play release folder (no signing) and commits the store art,
+# screenshots and play_store_manifest.md to the branch play-store-assets-out, so they can be
+# uploaded to Play Console by hand. Runs only on pushes to the play-store-assets branch.
+name: Play store assets export
+
+on:
+  push:
+    branches: [play-store-assets]
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install pipeline tools
+        run: |
+          mkdir -p play/.tools && cd play/.tools
+          echo '{"name":"play-tools","private":true}' > package.json
+          npm install --no-audit --no-fund @bubblewrap/core@1.28.1 sharp@0.35.6 playwright@1.66.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          python3 -m venv py && py/bin/pip install --quiet pillow==11.3.0
+
+      - name: Build release folder
+        env:
+          PYTHON: ${{ github.workspace }}/play/.tools/py/bin/python
+        run: node play/scripts/build-release.mjs
+
+      - name: Commit store assets to play-store-assets-out
+        run: |
+          set -e
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          cd play-release
+          find . -type f ! -name '*.aab' ! -name '*.apk' ! -name '*.keystore' -print | while read -r f; do
+            mkdir -p "$out/$(dirname "$f")"; cp "$f" "$out/$f"; done
+          cd "$out"
+          find . -type f | sort
+          git init -q -b play-store-assets-out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Play store assets from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" play-store-assets-out
